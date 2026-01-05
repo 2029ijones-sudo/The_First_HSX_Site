@@ -1,0 +1,92 @@
+hsx define component Calendar
+  <div id="calendar-container">
+    <h2>📅 Ghost Calli Calendar</h2>
+    <input type="date" id="ghost-date" />
+    <input type="text" id="ghost-note" placeholder="Write a ghost message..." />
+    <button id="add-ghost">Add Ghost</button>
+    <ul id="ghost-list"></ul>
+  </div>
+hsx end
+
+hsx define component Ghost
+  <div class="ghost" style="position: absolute; width: 50px; height: 50px; background: rgba(200,200,255,0.5); border-radius: 50%; opacity: 0;">
+    👻
+  </div>
+hsx end
+
+hsx render Calendar
+
+{js
+  const addBtn = document.getElementById("add-ghost");
+  const ghostList = document.getElementById("ghost-list");
+
+  let ghosts = [];
+
+  function animateGhost(ghostEl) {
+    // Fade in
+    ghostEl.style.transition = "opacity 1s, transform 0.5s";
+    ghostEl.style.opacity = "1";
+
+    // Random float animation
+    let dx = (Math.random() - 0.5) * 10;
+    let dy = (Math.random() - 0.5) * 10;
+
+    function float() {
+      const top = parseFloat(ghostEl.style.top);
+      const left = parseFloat(ghostEl.style.left);
+      ghostEl.style.top = `${top + dy}px`;
+      ghostEl.style.left = `${left + dx}px`;
+
+      // Bounce off edges
+      if (top + dy < 0 || top + dy > window.innerHeight - 50) dy = -dy;
+      if (left + dx < 0 || left + dx > window.innerWidth - 50) dx = -dx;
+
+      requestAnimationFrame(float);
+    }
+    requestAnimationFrame(float);
+  }
+
+  addBtn.addEventListener("click", () => {
+    const dateInput = document.getElementById("ghost-date").value;
+    const noteInput = document.getElementById("ghost-note").value.trim();
+    if (!dateInput) return alert("Please select a date!");
+
+    const ghostData = { date: dateInput, note: noteInput };
+    ghosts.push(ghostData);
+
+    const li = document.createElement("li");
+    li.textContent = `${dateInput}: ${noteInput}`;
+    ghostList.appendChild(li);
+
+    if (window.HSXRuntime && window.HSXRuntime.prototype.components["Ghost"]) {
+      const ghostHTML = window.HSXRuntime.prototype.components["Ghost"];
+      const ghostContainer = document.createElement("div");
+      ghostContainer.innerHTML = ghostHTML;
+
+      const ghostEl = ghostContainer.firstElementChild;
+      ghostEl.style.top = `${Math.random() * window.innerHeight}px`;
+      ghostEl.style.left = `${Math.random() * window.innerWidth}px`;
+
+      document.body.appendChild(ghostEl);
+
+      animateGhost(ghostEl);
+
+      // Play spooky audio
+      const audio = document.createElement("audio");
+      audio.src = "ghost-sound.mp3";
+      audio.play().catch(() => console.warn("⚠️ Audio play blocked"));
+    } else {
+      console.warn("⚠️ Ghost component not found!");
+    }
+  });
+}
+
+hsx attach image "ghost.png"
+hsx attach audio "ghost-sound.mp3"
+
+hsx security on
+
+{hsx
+  // Native HSX block to spawn a welcome ghost
+  hsx render Ghost
+}
